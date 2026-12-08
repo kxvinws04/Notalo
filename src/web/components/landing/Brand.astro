@@ -1,0 +1,9 @@
+---
+const { site } = Astro.locals;
+---
+<a class="brand" href="/">
+  {site.branding.logoUrl
+    ? <img class="brand-logo" src={site.branding.logoUrl} alt="">
+    : <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>}
+  {site.branding.name || 'Notalo'}
+</a>

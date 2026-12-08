@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Sprite from '../components/landing/Sprite.astro';
+import Brand from '../components/landing/Brand.astro';
+
+// Shown to everyone but admins while the site is closed
+const { site } = Astro.locals;
+const name = site.branding.name || 'Notalo';
+---
+<Base title={`${name}: back soon`} description={site.maintenance.message} bodyClass="maintenance-body">
+  <Sprite />
+  <main class="maintenance">
+    <Brand />
+    <h1 class="display">Back soon.</h1>
+    <p>{site.maintenance.message}</p>
+    <a class="btn btn-line btn-sm" href="/login">Admin login</a>
+  </main>
+</Base>

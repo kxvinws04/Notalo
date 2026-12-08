@@ -1,0 +1,14 @@
+---
+import SectionHead from './SectionHead.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const how = Astro.locals.site.how;
+---
+<section id="how" class="section">
+  <div class="wrap">
+    <SectionHead title={how.title} text={how.text} rich={rich} t={t} />
+    <ol class="steps">
+      {how.items.map((s) => <li><h3>{t(s.title)}</h3><p set:html={rich(s.text)} /></li>)}
+    </ol>
+  </div>
+</section>

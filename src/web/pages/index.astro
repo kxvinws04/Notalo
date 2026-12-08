@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Sprite from '../components/landing/Sprite.astro';
+import Announce from '../components/landing/Announce.astro';
+import Nav from '../components/landing/Nav.astro';
+import Hero from '../components/landing/Hero.astro';
+import Commands from '../components/landing/Commands.astro';
+import Features from '../components/landing/Features.astro';
+import How from '../components/landing/How.astro';
+import Plan from '../components/landing/Plan.astro';
+import Faq from '../components/landing/Faq.astro';
+import Cta from '../components/landing/Cta.astro';
+import Footer from '../components/landing/Footer.astro';
+import { texts } from '../lib/text.js';
+
+const { site, limit } = Astro.locals;
+const { t, rich } = texts(site, limit);
+const SECTIONS = { commands: Commands, features: Features, how: How, plan: Plan, faq: Faq, cta: Cta };
+const visible = site.sections.filter((s) => s.visible);
+---
+<Base title={t(site.seo.title)} description={t(site.seo.description)} social>
+  <Sprite />
+  <Announce rich={rich} t={t} />
+  <div id="notice" class="notice" role="status" hidden>
+    <div class="wrap"><span id="notice-text"></span><button id="notice-close" class="btn btn-quiet btn-sm" type="button">Dismiss</button></div>
+  </div>
+
+  <Nav />
+
+  <main>
+    <Hero rich={rich} t={t} />
+    {visible.map((s) => {
+      const Section = SECTIONS[s.id];
+      return <Section rich={rich} t={t} />;
+    })}
+  </main>
+
+  <Footer rich={rich} t={t} />
+
+  <script src="../scripts/welcome.js"></script>
+</Base>

@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro';
+const { site } = Astro.locals;
+---
+<Base title={`Admin | ${site.branding.name || 'Notalo'}`} bodyClass="app-body admin-body">
+  <div class="app">
+    <aside class="side" aria-label="Admin">
+      <div class="side-top">
+        <a class="brand" href="/"><svg class="brand-mark" aria-hidden="true"><use href="/icons.svg#i-mark"/></svg><span id="brand-name">Notalo</span></a>
+        <span class="admin-badge">Admin</span>
+      </div>
+
+      <nav id="admin-nav" class="side-nav" aria-label="Admin pages">
+        <div class="nav-group">
+          <a class="nav-item" href="#overview" data-tab="overview"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-activity"/></svg><span>Overview</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="side-label">Website</p>
+          <a class="nav-item" href="#page" data-tab="page"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-layers"/></svg><span>Start page</span></a>
+          <a class="nav-item" href="#brand" data-tab="brand"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-sparkles"/></svg><span>Branding &amp; SEO</span></a>
+          <a class="nav-item" href="#notice" data-tab="notice"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-message"/></svg><span>Announcements</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="side-label">People</p>
+          <a class="nav-item" href="#users" data-tab="users"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-users"/></svg><span>Users</span></a>
+          <a class="nav-item" href="#bots" data-tab="bots"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-bot"/></svg><span>Bots</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="side-label">System</p>
+          <a class="nav-item" href="#updates" data-tab="updates"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-rotate"/></svg><span>Updates</span><span id="update-dot" class="nav-dot" title="Update available" hidden></span></a>
+        </div>
+      </nav>
+
+      <div class="side-foot">
+        <a class="nav-item" href="/dashboard"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-headphones"/></svg><span>Your bots</span></a>
+        <div class="side-user">
+          <img id="user-avatar" alt="">
+          <span id="user-name" class="side-user-name"></span>
+          <button id="logout" class="icon-btn" type="button" title="Log out" aria-label="Log out">
+            <svg class="ic ic-sm"><use href="/icons.svg#i-logout"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Overview -->
+      <section id="view-overview" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Overview</h2>
+            <p>How the site and its bots are doing right now.</p>
+          </div>
+          <span id="ov-version" class="count-pill"></span>
+        </div>
+
+        <div id="ov-air" class="on-air"></div>
+        <dl id="ov-stats" class="stat-strip"></dl>
+
+        <div class="admin-cols">
+          <section class="panel">
+            <h3 class="panel-title">System</h3>
+            <dl id="ov-system" class="kv"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-title-row">
+              <h3 class="panel-title">Warnings and errors</h3>
+              <span id="ov-log-count" class="count-pill"></span>
+            </div>
+            <ol id="ov-logs" class="log-list"></ol>
+          </section>
+        </div>
+      </section>
+
+      <!-- Start page editor -->
+      <section id="view-page" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Start page</h2>
+            <p>Change every text and choose which sections show up and in what order. Use <code>{'{limit}'}</code>, <code>{'{Limit}'}</code>, <code>{'{bots}'}</code> and <code>{'{name}'}</code> in texts, plus <code>`code`</code> and <code>**bold**</code>.</p>
+          </div>
+        </div>
+        <div class="editor-grid">
+          <div id="page-form" class="editor-form"></div>
+          <div class="preview-slot" data-preview></div>
+        </div>
+      </section>
+
+      <!-- Branding and SEO -->
+      <section id="view-brand" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Branding &amp; SEO</h2>
+            <p>The name, color and pictures of your site, and how it looks in search results and shared links.</p>
+          </div>
+        </div>
+        <div class="editor-grid">
+          <div id="brand-form" class="editor-form"></div>
+          <div class="preview-slot" data-preview></div>
+        </div>
+      </section>
+
+      <!-- Announcements and maintenance -->
+      <section id="view-notice" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Announcements</h2>
+            <p>Show a banner on the start page and in every dashboard, pause sign-ups or close the site for maintenance.</p>
+          </div>
+        </div>
+        <div id="notice-form" class="editor-form editor-narrow"></div>
+      </section>
+
+      <!-- Users -->
+      <section id="view-users" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Users</h2>
+            <p>Everyone who has logged in. Give someone more or fewer bots, or ban them. Banning logs them out and stops their bots.</p>
+          </div>
+          <span id="users-count" class="count-pill"></span>
+        </div>
+        <label class="admin-search">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
+          <span class="sr-only">Search users</span>
+          <input id="users-search" class="field" type="search" placeholder="Search by name or ID" autocomplete="off">
+        </label>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Joined</th><th>Last login</th><th>Bots</th><th>Bot limit</th><th></th></tr></thead>
+            <tbody id="users-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bots -->
+      <section id="view-bots" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Bots</h2>
+            <p>Every bot people have added. Start, stop or remove any of them.</p>
+          </div>
+          <span id="bots-count" class="count-pill"></span>
+        </div>
+        <label class="admin-search">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
+          <span class="sr-only">Search bots</span>
+          <input id="bots-search" class="field" type="search" placeholder="Search by bot, owner or ID" autocomplete="off">
+        </label>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Bot</th><th>Owner</th><th>Status</th><th>Servers</th><th>Added</th><th></th></tr></thead>
+            <tbody id="bots-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Updates -->
+      <section id="view-updates" class="tab-view" hidden>
+        <div class="tab-head">
+          <div>
+            <h2 class="display">Updates</h2>
+            <p>New versions are published as GitHub releases. Install them here with one click.</p>
+          </div>
+          <button id="up-check" class="btn btn-ghost btn-sm" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="/icons.svg#i-rotate"/></svg>Check now</button>
+        </div>
+        <div id="up-card" class="update-card"></div>
+        <div id="up-notes-wrap" class="form-card" hidden>
+          <p class="card-title"><span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-list-music"/></svg></span><span id="up-notes-title">What's new</span></p>
+          <div id="up-notes" class="release-notes"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Live preview, moved into the active editor tab -->
+  <div id="preview" class="preview" hidden>
+    <div class="preview-bar">
+      <span class="preview-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="preview-title">Preview</span>
+      <div class="preview-sizes" role="radiogroup" aria-label="Preview size">
+        <button class="chip" type="button" role="radio" data-size="desktop" aria-checked="true">Desktop</button>
+        <button class="chip" type="button" role="radio" data-size="mobile" aria-checked="false">Phone</button>
+      </div>
+    </div>
+    <div class="preview-frame-wrap"><iframe id="preview-frame" title="Start page preview" tabindex="-1"></iframe></div>
+  </div>
+
+  <!-- Save bar for unsaved site changes -->
+  <div id="savebar" class="savebar" role="region" aria-label="Unsaved changes" hidden>
+    <span class="savebar-text"><span class="savebar-dot" aria-hidden="true"></span>You have unsaved changes</span>
+    <button id="discard" class="btn btn-quiet btn-sm" type="button">Discard</button>
+    <button id="save" class="btn btn-light btn-sm" type="button">Save changes</button>
+  </div>
+
+  <dialog id="confirm">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel" class="btn btn-quiet btn-sm" type="button">Cancel</button>
+      <button id="confirm-ok" class="btn btn-red btn-sm" type="button"></button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../scripts/admin.js"></script>
+</Base>

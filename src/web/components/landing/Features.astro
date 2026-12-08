@@ -1,0 +1,47 @@
+---
+import SectionHead from './SectionHead.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const f = Astro.locals.site.features;
+const items = f.items.filter((x) => x.visible);
+const ICONS = { autodj: 'sparkles', player: 'disc', sound: 'sliders', status: 'activity', always: 'clock' };
+// The Auto DJ card takes two columns and two rows of the three-column grid.
+// The last card stretches when the bottom row would have a gap.
+const rest = items.filter((x) => x.kind !== 'autodj');
+const hasDj = items.some((x) => x.kind === 'autodj');
+const leftover = (hasDj ? Math.max(0, rest.length - 2) : rest.length) % 3;
+const lastSpan = leftover === 2 ? 'feature-wide' : leftover === 1 && rest.length > 1 ? 'feature-full' : '';
+---
+{items.length > 0 && (
+  <section id="features" class="section">
+    <div class="wrap">
+      <SectionHead title={f.title} text={f.text} rich={rich} t={t} />
+      <div class="bento">
+        {items.map((item, i) => item.kind === 'autodj' ? (
+          <article class="feature feature-dj reveal">
+            <div class="feature-text">
+              <span class="feature-icon"><svg aria-hidden="true"><use href="/icons.svg#i-sparkles"/></svg></span>
+              <h3>{t(item.title)}</h3>
+              <p set:html={rich(item.text)} />
+            </div>
+            <div class="dj-demo" aria-hidden="true">
+              <div class="dj-row is-you"><span class="dj-art a1"></span><span><b>Midnight City</b><small>M83 · added by you</small></span><span class="dj-time">4:03</span></div>
+              <div class="dj-row"><span class="dj-art a2"></span><span><b>Oblivion</b><small><em class="dj-chip">Auto DJ</em>because you played Midnight City</small></span><span class="dj-time">4:11</span></div>
+              <div class="dj-row"><span class="dj-art a3"></span><span><b>Feels Like We Only Go Backwards</b><small><em class="dj-chip">Auto DJ</em>because you played Midnight City</small></span><span class="dj-time">3:12</span></div>
+            </div>
+          </article>
+        ) : (
+          <article class:list={['feature', i === items.length - 1 && lastSpan, 'reveal']}>
+            <span class="feature-icon"><svg aria-hidden="true"><use href={`/icons.svg#i-${ICONS[item.kind]}`}/></svg></span>
+            <h3>{t(item.title)}</h3>
+            <p set:html={rich(item.text)} />
+            {item.kind === 'player' && <div class="mini-player" aria-hidden="true"><span class="mini-play"><svg><use href="/icons.svg#i-pause"/></svg></span><span class="track"><i></i></span><span class="mini-time">1:24</span></div>}
+            {item.kind === 'sound' && <div class="eq-demo" aria-hidden="true">{Array.from({ length: 15 }, () => <i></i>)}</div>}
+            {item.kind === 'status' && <div class="status-demo" aria-hidden="true"><span class="status-dot"></span>Listening to <b>Midnight City</b></div>}
+            {item.kind === 'always' && <div class="badge-row" aria-hidden="true"><span>24/7</span><span>Spotify</span><span>YouTube</span><span>SoundCloud</span></div>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

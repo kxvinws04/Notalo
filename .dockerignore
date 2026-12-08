@@ -1,0 +1,19 @@
+# Keep secrets, local data and build leftovers out of the image
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+dist/
+.astro/
+.git/
+.claude/
+.DS_Store
+**/.DS_Store
+npm-debug.log*
+
+# Not needed at runtime
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore

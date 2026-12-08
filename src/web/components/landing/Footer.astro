@@ -1,0 +1,27 @@
+---
+import Brand from './Brand.astro';
+import { NAV_LABELS, linkProps } from '../../lib/text.js';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const { site } = Astro.locals;
+const product = site.sections.filter((s) => s.visible && NAV_LABELS[s.id]);
+const links = site.footer.links.filter((l) => l.url && l.label);
+---
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <Brand />
+      {site.footer.tagline && <p set:html={rich(site.footer.tagline)} />}
+    </div>
+    {product.length
+      ? <nav class="footer-col" aria-label="Product"><h3>Product</h3>{product.map((s) => <a href={`#${s.id}`}>{NAV_LABELS[s.id]}</a>)}</nav>
+      : <div />}
+    {links.length
+      ? <nav class="footer-col" aria-label="Project"><h3>Project</h3>{links.map((l) => <a {...linkProps(l.url)}>{t(l.label)}</a>)}</nav>
+      : <div />}
+    <div class="footer-bottom">
+      <span>{t(site.footer.copyright)}</span>
+      <span>{t(site.footer.disclaimer)}</span>
+    </div>
+  </div>
+</footer>

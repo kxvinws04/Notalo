@@ -1,0 +1,29 @@
+---
+import AccountButton from './AccountButton.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const { site } = Astro.locals;
+const plan = site.plan;
+// "Twenty bots. Free." breaks after the first sentence
+const [first, ...more] = t(plan.title).split(/(?<=\.)\s+/);
+---
+<section id="plan" class="section">
+  <div class="wrap">
+    <div class="plan reveal">
+      <div class="plan-main">
+        {plan.eyebrow && <p class="eyebrow">{t(plan.eyebrow)}</p>}
+        <h2 class="display">{first}{more.length > 0 && <><br>{more.join(' ')}</>}</h2>
+        {plan.text && <p class="plan-lede" set:html={rich(plan.text)} />}
+        <AccountButton label={t(site.hero.primary)} />
+      </div>
+      <ul class="plan-list">
+        {plan.items.map((item) => <li><svg aria-hidden="true"><use href="#i-check"/></svg><span set:html={rich(item)} /></li>)}
+      </ul>
+      {plan.stats.length > 0 && (
+        <dl class="stats" data-count={plan.stats.length}>
+          {plan.stats.map((s) => <div><dt>{t(s.label)}</dt><dd>{t(s.value)}</dd></div>)}
+        </dl>
+      )}
+    </div>
+  </div>
+</section>

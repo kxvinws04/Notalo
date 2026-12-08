@@ -1,0 +1,13 @@
+---
+import AccountButton from './AccountButton.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const cta = Astro.locals.site.cta;
+---
+<section class="cta">
+  <div class="wrap cta-inner reveal">
+    <h2 class="display">{t(cta.title)}</h2>
+    {cta.text && <p set:html={rich(cta.text)} />}
+    <AccountButton label={t(cta.button)} />
+  </div>
+</section>

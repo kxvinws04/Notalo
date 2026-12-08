@@ -1,0 +1,94 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+export const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+/** Compares "1.2.3" style versions (a leading "v" is ignored). Returns -1, 0 or 1. */
+export function compareVersions(a, b) {
+  const parse = (v) => String(v).replace(/^v/i, '').split(/[.+-]/).slice(0, 3).map((n) => Number.parseInt(n, 10) || 0);
+  const [x, y] = [parse(a), parse(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0) ? 1 : -1;
+  return 0;
+}
+
+const CACHE_MS = 60 * 60_000;
+// Docker creates this file in every container
+const IN_DOCKER = existsSync('/.dockerenv');
+
+/**
+ * Checks GitHub for new releases and installs them through Watchtower.
+ * Watchtower pulls the new image and restarts this container; this process doesn't touch Docker itself.
+ */
+export function createUpdater({ repo, githubToken, watchtowerUrl, watchtowerToken }) {
+  let cache = null; // { at, result }
+  let updating = null; // when an update was started
+
+  async function latest(force = false) {
+    if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.result;
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'notalo-update-check',
+        ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    let result;
+    if (res.status === 401) {
+      throw new Error('GitHub refused UPDATE_GITHUB_TOKEN. Create a new one with read access to the repository.');
+    } else if (res.status === 404) {
+      // No release yet, or a private repository GitHub won't show without a token
+      result = { release: null, hidden: !githubToken };
+    } else if (!res.ok) {
+      throw new Error(`GitHub answered ${res.status}. Try again later.`);
+    } else {
+      const r = await res.json();
+      result = {
+        release: {
+          version: String(r.tag_name).replace(/^v/i, ''),
+          name: r.name || r.tag_name,
+          notes: String(r.body ?? '').slice(0, 20_000),
+          url: r.html_url,
+          publishedAt: r.published_at,
+        },
+      };
+    }
+    cache = { at: Date.now(), result };
+    return result;
+  }
+
+  return {
+    canInstall: !!(watchtowerUrl && watchtowerToken),
+    async status({ force = false } = {}) {
+      const { release, hidden = false } = await latest(force);
+      return {
+        current: VERSION,
+        repo,
+        release,
+        updateAvailable: !!release && compareVersions(release.version, VERSION) > 0,
+        // GitHub found nothing and no token is set: maybe a private repository
+        maybePrivate: hidden,
+        canInstall: !!(watchtowerUrl && watchtowerToken),
+        docker: IN_DOCKER,
+        updating: updating && Date.now() - updating < 10 * 60_000 ? updating : null,
+        checkedAt: cache?.at ?? null,
+      };
+    },
+    /** Asks Watchtower to pull the newest image and restart. */
+    async install() {
+      if (!watchtowerUrl || !watchtowerToken) throw new Error('One-click updates need Watchtower. See the Docker section of the README.');
+      const res = await fetch(`${watchtowerUrl}/v1/update`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${watchtowerToken}` },
+        // Watchtower answers when it's done; the restart may end this process before that
+        signal: AbortSignal.timeout(15_000),
+      }).catch((err) => {
+        if (err.name === 'TimeoutError') return { ok: true, status: 202 };
+        throw new Error(`Could not reach Watchtower at ${watchtowerUrl}: ${err.message}`);
+      });
+      if (res.status === 401) throw new Error('Watchtower refused the token. Check WATCHTOWER_TOKEN in both places.');
+      if (!res.ok) throw new Error(`Watchtower answered ${res.status}.`);
+      updating = Date.now();
+      return { started: true };
+    },
+  };
+}

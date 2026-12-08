@@ -1,0 +1,8 @@
+---
+interface Props { title: string; text?: string; rich: (s: string) => string; t: (s: string) => string }
+const { title, text, rich, t } = Astro.props;
+---
+<div class="section-head">
+  <h2 class="display">{t(title)}</h2>
+  {text && <p set:html={rich(text)} />}
+</div>

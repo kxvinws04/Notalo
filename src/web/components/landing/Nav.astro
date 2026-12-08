@@ -1,0 +1,17 @@
+---
+import Brand from './Brand.astro';
+import AccountButton from './AccountButton.astro';
+import { NAV_LABELS } from '../../lib/text.js';
+const { site, admin } = Astro.locals;
+const links = site.sections.filter((s) => s.visible && NAV_LABELS[s.id]);
+---
+<header id="nav" class="nav">
+  <div class="wrap nav-inner">
+    <Brand />
+    {site.nav.visible && links.length
+      ? <nav class="nav-links" aria-label="Sections">{links.map((s) => <a href={`#${s.id}`}>{NAV_LABELS[s.id]}</a>)}</nav>
+      : <span class="nav-spacer" />}
+    {admin && <a class="btn btn-quiet btn-sm" href="/admin">Admin</a>}
+    <AccountButton label="Log in with Discord" class="btn btn-light btn-sm" />
+  </div>
+</header>

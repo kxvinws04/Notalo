@@ -1,0 +1,14 @@
+---
+import { linkProps } from '../../lib/text.js';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const a = Astro.locals.site.announcement;
+---
+{a.enabled && a.text && (
+  <div class={`announce tone-${a.tone}`} role="status">
+    <div class="wrap">
+      <span set:html={rich(a.text)} />
+      {a.linkUrl && a.linkText && <a {...linkProps(a.linkUrl)}>{t(a.linkText)}</a>}
+    </div>
+  </div>
+)}

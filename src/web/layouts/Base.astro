@@ -1,0 +1,43 @@
+---
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+  /** Adds Open Graph and Twitter tags for shared links */
+  social?: boolean;
+}
+const { title, description, bodyClass, social = false } = Astro.props;
+const { site, themeHref = '/theme.css', status } = Astro.locals;
+if (status) Astro.response.status = status;
+const image = site?.seo.imageUrl;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  {description && <meta name="description" content={description}>}
+  {social && (
+    <>
+      <meta property="og:type" content="website">
+      <meta property="og:title" content={title}>
+      {description && <meta property="og:description" content={description}>}
+      {image && <meta property="og:image" content={image}>}
+      <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'}>
+    </>
+  )}
+  <meta name="theme-color" content="#191919">
+  <link rel="icon" href={site?.branding.faviconUrl || '/favicon.svg'}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class={bodyClass}>
+  <!-- After the built-in styles, so the brand color and custom CSS win -->
+  <link rel="stylesheet" href={themeHref}>
+  <slot />
+</body>
+</html>

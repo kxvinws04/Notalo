@@ -1,0 +1,19 @@
+---
+import SectionHead from './SectionHead.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const c = Astro.locals.site.commands;
+---
+<section id="commands" class="section">
+  <div class="wrap">
+    <SectionHead title={c.title} text={c.text} rich={rich} t={t} />
+    <dl class="commands">
+      {c.items.map((item) => (
+        <div class="cmd">
+          <dt>{item.command.split(/\s+/).filter(Boolean).map((w, i) => <>{i > 0 && ' '}<code>{t(w)}</code></>)}</dt>
+          <dd set:html={rich(item.text)} />
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

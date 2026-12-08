@@ -1,0 +1,53 @@
+services:
+  notalo:
+    # Released versions come from GitHub; "docker compose build" builds from this folder instead
+    image: ghcr.io/kxvinws04/notalo:latest
+    build: .
+    container_name: notalo
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Inside the container the app must listen on all interfaces;
+      # which addresses can reach it is decided by "ports" below
+      SITE_HOST: 0.0.0.0
+      DATABASE_PATH: /app/data/notalo.db
+      # The admin area's "Update now" button asks Watchtower to install the newest release
+      WATCHTOWER_URL: http://watchtower:8080
+    ports:
+      # Only this computer by default. Set BIND_ADDRESS=0.0.0.0 in .env to open it to your network
+      # (put HTTPS in front of it, for example a reverse proxy).
+      - "${BIND_ADDRESS:-127.0.0.1}:${SITE_PORT:-8080}:${SITE_PORT:-8080}"
+    volumes:
+      # SQLite database with users and their (encrypted) bot tokens
+      - notalo-data:/app/data
+    labels:
+      # Watchtower only updates containers with this label
+      com.centurylinklabs.watchtower.enable: "true"
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Installs new releases when an admin clicks "Update now".
+  # Maintained fork of containrrr/watchtower, which was archived in 2025 and fails on Docker 29+.
+  # Don't want one-click updates? Delete this service and update with "docker compose pull && docker compose up -d".
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: notalo-watchtower
+    restart: unless-stopped
+    # Update only on request (no polling), only labeled containers, and remove the old image afterwards
+    command: --http-api-update --label-enable --cleanup
+    environment:
+      WATCHTOWER_HTTP_API_TOKEN: ${WATCHTOWER_TOKEN:?Set WATCHTOWER_TOKEN in .env (for example the output of "openssl rand -hex 32")}
+      # Only while the image is private: your GitHub name and a token with read:packages
+      REPO_USER: ${GHCR_USER:-}
+      REPO_PASS: ${GHCR_TOKEN:-}
+    volumes:
+      # Watchtower needs the Docker socket to pull images and recreate the container.
+      # It is only reachable inside this compose network, never published.
+      - /var/run/docker.sock:/var/run/docker.sock
+    logging: *logging
+
+volumes:
+  notalo-data:

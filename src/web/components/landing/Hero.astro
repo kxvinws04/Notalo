@@ -1,0 +1,56 @@
+---
+import AccountButton from './AccountButton.astro';
+interface Props { rich: (s: string) => string; t: (s: string) => string }
+const { rich, t } = Astro.props;
+const { site } = Astro.locals;
+const hero = site.hero;
+const hasHow = site.sections.some((s) => s.id === 'how' && s.visible);
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 class="display"><span>{t(hero.titleTop)}</span><span>{t(hero.titleBottom)}</span></h1>
+      <p class="hero-lede" set:html={rich(hero.lede)} />
+      <div class="hero-actions">
+        <AccountButton label={t(hero.primary)} />
+        {hero.secondary && hasHow && <a class="btn btn-line" href="#how">{t(hero.secondary)}</a>}
+      </div>
+      {hero.note && <p class="hero-note" set:html={rich(hero.note)} />}
+    </div>
+
+    <div class="preview">
+      <div class="name-field">
+        <label for="bot-name">Try a name for your bot</label>
+        <input id="bot-name" type="text" maxlength="24" value={hero.demoName} autocomplete="off" spellcheck="false">
+      </div>
+      <div class="chat" aria-label="Preview of your bot in a Discord channel">
+        <div class="chat-head"><svg aria-hidden="true"><use href="#i-hash"/></svg>music</div>
+        <div class="chat-body">
+          <div class="msg">
+            <div class="msg-avatar you" aria-hidden="true">Y</div>
+            <div>
+              <div class="msg-meta"><span class="msg-name">you</span><span class="msg-time">Today at 21:04</span></div>
+              <div class="msg-text"><span class="slash">/play</span> <span id="typed" data-text={hero.demoQuery}></span><span id="caret" class="caret" aria-hidden="true"></span></div>
+            </div>
+          </div>
+          <div id="reply" class="msg reply">
+            <div id="bot-initial" class="msg-avatar is-bot" aria-hidden="true">N</div>
+            <div>
+              <div class="msg-meta"><span id="bot-label" class="msg-name">{hero.demoName}</span><span class="msg-tag">APP</span><span class="msg-time">Today at 21:04</span></div>
+              <div class="embed">
+                <p>Now playing <strong>{hero.demoSong}</strong> by {hero.demoArtist}</p>
+                <div class="embed-art" aria-hidden="true"></div>
+                <div class="embed-bar">
+                  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span id="elapsed">0:00</span>
+                  <span class="track"><i id="progress"></i></span>
+                  <span>3:20</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

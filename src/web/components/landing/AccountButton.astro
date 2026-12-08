@@ -1,0 +1,7 @@
+---
+// Sends logged-in visitors to their dashboard instead of the login
+interface Props { label: string; class?: string }
+const { label, class: cls = 'btn btn-light' } = Astro.props;
+const { loggedIn } = Astro.locals;
+---
+<a class={cls} href={loggedIn ? '/dashboard' : '/login'}>{loggedIn ? 'Open your dashboard' : label}</a>

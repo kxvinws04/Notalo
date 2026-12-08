@@ -1,0 +1,345 @@
+---
+import Base from '../layouts/Base.astro';
+const { site } = Astro.locals;
+---
+<Base title={`Your bots | ${site.branding.name || 'Notalo'}`} bodyClass="app-body">
+  <div class="app">
+    <!-- Sidebar: your bots -->
+    <aside class="side" aria-label="Your bots">
+      <div class="side-top">
+        <a class="brand" href="/"><svg class="brand-mark" aria-hidden="true"><use href="/icons.svg#i-mark"/></svg>Notalo</a>
+      </div>
+
+      <div class="side-section">
+        <p class="side-label">Your bots</p>
+        <nav id="bot-nav" class="bot-nav"></nav>
+        <a id="nav-add" class="bot-link add-link" href="#add">
+          <span class="add-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-plus"/></svg></span>
+          <span>Add a bot</span>
+        </a>
+      </div>
+
+      <div class="side-foot">
+        <div class="side-usage">
+          <div class="usage-row"><span>Free bots</span><b id="usage-text"></b></div>
+          <span class="usage-bar" aria-hidden="true"><i id="usage-bar"></i></span>
+        </div>
+        <a id="admin-link" class="nav-item" href="/admin" hidden>
+          <svg class="ic" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg><span>Admin</span>
+        </a>
+        <div class="side-user">
+          <img id="user-avatar" alt="">
+          <span id="user-name" class="side-user-name"></span>
+          <button id="logout" class="icon-btn" type="button" title="Log out" aria-label="Log out">
+            <svg class="ic ic-sm"><use href="/icons.svg#i-logout"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="announce" class="announce" role="status" hidden><div class="wrap"><span id="announce-text"></span><a id="announce-link" target="_blank" rel="noopener" hidden></a></div></div>
+      <!-- One bot -->
+      <section id="bot-view" class="bot-view" hidden>
+        <header class="bot-head">
+          <img id="bot-avatar" class="bot-head-avatar" alt="">
+          <div class="bot-head-text">
+            <h1 id="bot-name" class="display bot-head-name"></h1>
+            <p class="bot-head-status"><span id="bot-dot" class="dot"></span><span id="bot-status"></span></p>
+          </div>
+          <div class="bot-head-actions">
+            <label id="guild-picker" class="guild-picker" hidden>
+              <img id="guild-icon" class="guild-icon" alt="" hidden>
+              <span class="sr-only">Server</span>
+              <select id="guild-select"></select>
+              <svg class="ic ic-sm chevron" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+            </label>
+            <a id="invite" class="btn btn-line btn-sm" target="_blank" rel="noopener">
+              <svg aria-hidden="true"><use href="/icons.svg#i-user-plus"/></svg>Invite
+            </a>
+            <button id="toggle" class="btn btn-line btn-sm" type="button">
+              <svg aria-hidden="true"><use href="/icons.svg#i-power"/></svg><span id="toggle-text">Stop</span>
+            </button>
+            <button id="remove" class="icon-btn icon-btn-danger" type="button" title="Remove bot" aria-label="Remove bot">
+              <svg class="ic ic-sm"><use href="/icons.svg#i-trash"/></svg>
+            </button>
+          </div>
+        </header>
+        <p id="bot-error" class="bot-error-bar" role="alert" hidden></p>
+        <nav id="tabs" class="tabs" aria-label="Bot sections"></nav>
+
+        <!-- Sound: equalizer and effects -->
+        <section id="sound-view" class="tab-view" hidden>
+          <div class="tab-head">
+            <div>
+              <h2 class="display">Sound</h2>
+              <p>Shape how your bot sounds in every server. Changes apply to the song that's playing now.</p>
+            </div>
+            <span class="saved" data-saved aria-live="polite"></span>
+          </div>
+
+          <div class="eq-card">
+            <div class="eq-head">
+              <div class="eq-title">
+                <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg></span>
+                <div>
+                  <h3>Equalizer</h3>
+                  <p id="eq-current" class="eq-current">Flat</p>
+                </div>
+              </div>
+              <button id="eq-reset" class="btn btn-ghost btn-sm" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="/icons.svg#i-rotate"/></svg>Reset</button>
+            </div>
+            <div class="preset-strip">
+              <div id="eq-presets" class="presets" role="radiogroup" aria-label="Equalizer preset"></div>
+            </div>
+            <div class="eq-screen">
+              <div id="eq-scale" class="eq-scale" aria-hidden="true"></div>
+              <div class="eq-graph">
+                <svg class="eq-curve" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="eq-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+                  <g id="eq-lines"></g>
+                  <path id="eq-fill" fill="url(#eq-grad)"/>
+                  <path id="eq-line" class="eq-line"/>
+                </svg>
+                <div id="eq-bands" class="eq-bands"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-head">
+            <div>
+              <h3>Effects</h3>
+              <p>Switching an effect on or off restarts the current song from the same spot.</p>
+            </div>
+            <span id="effects-count" class="count-pill"></span>
+          </div>
+          <div id="effects" class="effects stagger"></div>
+        </section>
+
+        <!-- Status: Discord presence -->
+        <section id="status-view" class="tab-view" hidden>
+          <div class="tab-head">
+            <div>
+              <h2 class="display">Discord status</h2>
+              <p>How your bot shows up in member lists and on its profile.</p>
+            </div>
+          </div>
+          <div class="status-grid">
+            <form id="status-form" class="status-form">
+              <fieldset class="form-card">
+                <legend class="card-title"><span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg></span>Online status</legend>
+                <div id="status-options" class="status-options stagger"></div>
+              </fieldset>
+              <fieldset class="form-card">
+                <legend class="card-title"><span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-activity"/></svg></span>Activity</legend>
+                <div id="activity-types" class="segmented" role="radiogroup" aria-label="Activity type"></div>
+                <div id="activity-text-row" class="activity-text">
+                  <span id="activity-prefix" class="activity-prefix"></span>
+                  <input id="activity-text" class="field" maxlength="120" placeholder="/play to start the party" autocomplete="off">
+                </div>
+                <div class="switch-row">
+                  <div>
+                    <p class="switch-title">Show the song that's playing</p>
+                    <p class="switch-text">While music plays, the status shows "Listening to" and the song.</p>
+                  </div>
+                  <button id="now-playing" class="switch" type="button" role="switch" aria-checked="false" aria-label="Show the song that's playing"></button>
+                </div>
+              </fieldset>
+              <div class="form-actions">
+                <button id="status-save" class="btn btn-light" type="submit">Save status</button>
+                <span class="saved" data-saved aria-live="polite"></span>
+              </div>
+            </form>
+
+            <aside class="profile-wrap">
+              <p class="preview-label">Preview</p>
+              <div id="profile" class="profile">
+                <div class="profile-banner"></div>
+                <div class="profile-body">
+                  <span class="profile-avatar"><img id="preview-avatar" alt=""><span id="preview-dot" class="presence-dot"></span></span>
+                  <p class="profile-name"><span id="preview-name"></span><span class="msg-tag">APP</span></p>
+                  <div class="profile-section">
+                    <p class="profile-section-title">Activity</p>
+                    <p id="preview-activity" class="profile-activity"></p>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Settings: behaviour -->
+        <section id="settings-view" class="tab-view" hidden>
+          <div class="tab-head">
+            <div>
+              <h2 class="display">Settings</h2>
+              <p>How your bot behaves in voice channels. Changes save on their own.</p>
+            </div>
+            <span class="saved" data-saved aria-live="polite"></span>
+          </div>
+          <div class="settings-grid stagger">
+            <div class="setting-card">
+              <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-clock"/></svg></span>
+              <div class="setting-text">
+                <p class="switch-title">Stay in the voice channel (24/7)</p>
+                <p class="switch-text">Don't leave when the queue ends or everyone leaves the channel.</p>
+              </div>
+              <button id="set-247" class="switch" type="button" role="switch" aria-checked="false" aria-label="Stay in the voice channel"></button>
+            </div>
+            <div class="setting-card">
+              <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-message"/></svg></span>
+              <div class="setting-text">
+                <p class="switch-title">Now playing messages</p>
+                <p class="switch-text">Post a message in the text channel when a new song starts.</p>
+              </div>
+              <button id="set-announce" class="switch" type="button" role="switch" aria-checked="true" aria-label="Now playing messages"></button>
+            </div>
+            <div class="setting-card setting-wide">
+              <span class="tile-icon"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-volume"/></svg></span>
+              <div class="setting-text">
+                <p class="switch-title">Starting volume</p>
+                <p class="switch-text">The volume your bot uses when it joins a channel.</p>
+              </div>
+              <span id="set-volume-val" class="big-value">60</span>
+              <label class="setting-volume">
+                <span class="sr-only">Starting volume</span>
+                <input id="set-volume" class="range range-lg" type="range" min="1" max="100" value="60">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shown instead of the player when it can't play -->
+        <div id="bot-message" class="bot-message" hidden>
+          <span class="bot-message-icon"><svg class="ic"><use id="bot-message-icon" href="/icons.svg#i-power"/></svg></span>
+          <h2 id="bot-message-title" class="display"></h2>
+          <p id="bot-message-text"></p>
+          <div id="bot-message-action"></div>
+        </div>
+
+        <!-- Player -->
+        <div id="player-area" class="player-area" hidden>
+          <section id="stage" class="stage" aria-live="polite">
+            <div class="stage-bg" aria-hidden="true"></div>
+            <div class="stage-bg" aria-hidden="true"></div>
+            <div class="stage-inner">
+              <div class="stage-top">
+                <div class="cover-box">
+                  <img id="cover" class="cover" alt="" hidden>
+                  <span id="cover-empty" class="cover-empty"><svg class="ic"><use href="/icons.svg#i-disc"/></svg></span>
+                </div>
+                <div class="stage-text">
+                  <p id="now-where" class="now-where"><span id="eq" class="eq" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></span><span id="now-where-text"></span></p>
+                  <h2 id="now-title" class="display now-title">Nothing playing</h2>
+                  <p id="now-artist" class="now-artist">Search for a song to start.</p>
+                </div>
+              </div>
+
+              <div id="controls" class="dock" hidden>
+                <div class="progress">
+                  <span id="pos" class="time">0:00</span>
+                  <input id="seek" class="range" type="range" min="0" max="1000" value="0" aria-label="Seek">
+                  <span id="dur" class="time">0:00</span>
+                </div>
+                <div class="control-row">
+                  <div class="dock-side">
+                    <button id="repeat" class="icon-btn" type="button" title="Repeat: off" aria-label="Repeat mode"><svg class="ic"><use id="repeat-icon" href="/icons.svg#i-repeat"/></svg></button>
+                    <button class="icon-btn" data-action="shuffle" title="Shuffle queue" aria-label="Shuffle queue"><svg class="ic"><use href="/icons.svg#i-shuffle"/></svg></button>
+                    <button id="autodj" class="icon-btn autodj-btn" type="button" title="Auto DJ: off" aria-label="Auto DJ" aria-pressed="false"><svg class="ic"><use href="/icons.svg#i-sparkles"/></svg></button>
+                  </div>
+                  <div class="transport">
+                    <button id="prev" class="icon-btn icon-btn-lg" data-action="previous" title="Previous" aria-label="Previous track"><svg class="ic"><use href="/icons.svg#i-prev"/></svg></button>
+                    <button id="playpause" class="play-btn" type="button" aria-label="Pause">
+                      <svg class="ic i-pause"><use href="/icons.svg#i-pause"/></svg>
+                      <svg class="ic i-play"><use href="/icons.svg#i-play"/></svg>
+                    </button>
+                    <button class="icon-btn icon-btn-lg" data-action="skip" title="Skip" aria-label="Skip track"><svg class="ic"><use href="/icons.svg#i-next"/></svg></button>
+                  </div>
+                  <div class="dock-side dock-right">
+                    <label class="volume">
+                      <svg class="ic ic-sm" aria-hidden="true"><use id="volume-icon" href="/icons.svg#i-volume"/></svg>
+                      <span class="sr-only">Volume</span>
+                      <input id="volume" class="range" type="range" min="0" max="100" value="60">
+                      <span id="volume-val" class="time">60</span>
+                    </label>
+                    <button class="icon-btn" data-action="stop" type="button" title="Stop and leave" aria-label="Stop and leave"><svg class="ic ic-sm"><use href="/icons.svg#i-stop"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="panels">
+            <section class="card queue-panel">
+              <div class="panel-head">
+                <h3>Up next</h3>
+                <span id="queue-meta" class="panel-meta"></span>
+                <div id="queue-actions" class="panel-actions">
+                  <button class="icon-btn" data-action="shuffle" title="Shuffle queue" aria-label="Shuffle queue"><svg class="ic ic-sm"><use href="/icons.svg#i-shuffle"/></svg></button>
+                  <button class="icon-btn" data-action="clear" title="Clear queue" aria-label="Clear queue"><svg class="ic ic-sm"><use href="/icons.svg#i-trash"/></svg></button>
+                </div>
+              </div>
+              <ol id="queue" class="track-list queue"></ol>
+              <div id="queue-empty" class="empty-state">
+                <span class="empty-icon"><svg class="ic"><use href="/icons.svg#i-list-music"/></svg></span>
+                <p class="empty-title">Nothing queued</p>
+                <p class="empty-text">Songs you add play after this one. Drag them to change the order.</p>
+                <button id="queue-find" class="btn btn-line btn-sm" type="button"><svg aria-hidden="true"><use href="/icons.svg#i-search"/></svg>Find a song</button>
+              </div>
+            </section>
+
+            <section class="card add-panel">
+              <div class="panel-head"><h3>Add songs</h3></div>
+              <form id="search-form" class="search" role="search">
+                <svg class="ic" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
+                <label class="sr-only" for="search">Song name or link</label>
+                <input id="search" type="search" placeholder="Search songs or paste a link" autocomplete="off" enterkeyhint="search">
+                <button id="search-add" class="btn btn-light btn-sm" type="submit">Search</button>
+              </form>
+              <div id="channel-field" class="channel-field">
+                <p class="field-note">Plays in</p>
+                <div id="channels" class="chips" role="radiogroup" aria-label="Voice channel"></div>
+              </div>
+              <ul id="results" class="track-list results"></ul>
+              <p id="results-hint" class="panel-empty">Search by song or artist, or paste a Spotify, YouTube or SoundCloud link to add a whole playlist or album.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add a bot -->
+      <section id="add-view" class="add-view" hidden>
+        <h1 class="display add-title">Add a bot</h1>
+        <p class="add-lede">Your bot gets its own name and picture. Create it in Discord, paste its token here, and we keep it online.</p>
+        <div class="add-grid">
+          <ol class="guide">
+            <li>Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a> and click <strong>New Application</strong>. The name you choose is your bot's name.</li>
+            <li>Optional: upload a picture under <strong>General Information</strong>.</li>
+            <li>Open <strong>Bot</strong>, click <strong>Reset Token</strong>, and copy the token.</li>
+            <li>Paste it here and click <strong>Add bot</strong>. We start it right away.</li>
+          </ol>
+          <form id="add-form" class="add-form" novalidate>
+            <label for="token">Bot token</label>
+            <input id="token" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the token from the Bot page" required>
+            <p class="hint">Treat it like a password. We encrypt it and only use it to run your bot.</p>
+            <p id="add-error" class="form-error" role="alert"></p>
+            <button id="add-btn" class="btn btn-light" type="submit">Add bot</button>
+          </form>
+        </div>
+        <p id="limit-note" class="limit-note" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirm">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel" class="btn btn-quiet btn-sm" type="button">Cancel</button>
+      <button id="confirm-ok" class="btn btn-red btn-sm" type="button"></button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../scripts/dashboard.js"></script>
+</Base>
