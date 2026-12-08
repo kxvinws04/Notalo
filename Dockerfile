@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Dependencies ----
-FROM node:24-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
@@ -15,7 +15,7 @@ COPY src ./src
 RUN npm run build
 
 # ---- Runtime ----
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 WORKDIR /app
 
 # FFmpeg decodes the audio; tini forwards stop signals so the bot shuts down cleanly
