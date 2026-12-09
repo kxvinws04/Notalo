@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.1](https://github.com/kxvinws04/Notalo/compare/v1.1.0...v1.1.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **docker:** always pull the released image on start ([8b4061d](https://github.com/kxvinws04/Notalo/commit/8b4061da6b7e16f9e9889c54727f10c2dd89be75))
+* **docker:** replace deprecated Watchtower API flag ([f50dea1](https://github.com/kxvinws04/Notalo/commit/f50dea19c507a4d2dbe4908ddc5d6009819e2910))
+* **docker:** use the released image instead of building locally ([1f54567](https://github.com/kxvinws04/Notalo/commit/1f545679fcd9e5ee1ceb0d0b4ca00e26e9306ba4))
+* **updates:** report when Watchtower finds no newer image ([e2fc96d](https://github.com/kxvinws04/Notalo/commit/e2fc96d339ed36dea8385efeb1fa4da41ab4a9c5))
+
 ## [1.1.0](https://github.com/kxvinws04/Notalo/compare/v1.0.0...v1.1.0) (2026-12-09)
 
 
