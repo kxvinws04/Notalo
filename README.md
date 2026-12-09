@@ -1,10 +1,10 @@
 <div align="center">
 
-# Notalo
+# Notalo: Discord music bot
 
-**A self-hosted Discord music bot for Spotify links, playlists and searches.**
+**A self-hosted Discord music bot for Spotify, YouTube and SoundCloud links, playlists and searches.**
 
-Paste a Spotify track, album or playlist (or just type a song name) and Notalo plays it in your voice channel.
+Paste a Spotify, YouTube or SoundCloud link (a song, album or whole playlist), or just type a song name, and Notalo plays it in your voice channel.
 Comes with a website where people host their own bots and control playback, plus an admin area to run it all.
 
 [![CI](https://github.com/KxvinWS04/Notalo/actions/workflows/ci.yml/badge.svg)](https://github.com/KxvinWS04/Notalo/actions/workflows/ci.yml)
@@ -12,6 +12,8 @@ Comes with a website where people host their own bots and control playback, plus
 [![Node.js](https://img.shields.io/badge/node-%E2%89%A522.23-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)](https://discord.js.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![Notalo: a Discord music bot that plays Spotify, YouTube and SoundCloud](.github/assets/preview.png)
 
 [Features](#features) · [Quick start](#quick-start) · [Docker](#docker) · [Configuration](#configuration) · [Admin area](#admin-area) · [Commands](#commands) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
 
