@@ -90,7 +90,7 @@ Then start it. This downloads the newest release from the GitHub Container Regis
 docker compose up -d
 ```
 
-To run your own changes instead, build the image from this folder with `docker compose up -d --build`.
+To run your own changes instead, build the image from this folder with `docker build -t ghcr.io/kxvinws04/notalo:latest .` and then run `docker compose up -d`. One-click updates only work with images pulled from GHCR: Watchtower leaves a locally built image alone, so **Update now** then reports that it found no newer image.
 
 Register the slash commands of the main bot once, and again after updates that change commands:
 
