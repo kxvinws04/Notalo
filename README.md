@@ -178,7 +178,7 @@ Versions follow [Semantic Versioning](https://semver.org) and are released autom
 
 1. Every push to `main` runs the tests and builds the image ([`ci.yml`](.github/workflows/ci.yml)).
 2. [release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version and the changelog: `fix:` raises the patch version, `feat:` the minor version, and `feat!:` or a `BREAKING CHANGE:` footer the major version.
-3. Merging that pull request tags the version, publishes the GitHub release and pushes the image for `amd64` and `arm64` to `ghcr.io/kxvinws04/notalo` as `latest`, `1`, `1.2` and `1.2.3` ([`release.yml`](.github/workflows/release.yml)).
+3. Merging that pull request tags the version, pushes the image for `amd64` and `arm64` to `ghcr.io/kxvinws04/notalo` as `latest`, `1`, `1.2` and `1.2.3`, and only then publishes the GitHub release ([`release.yml`](.github/workflows/release.yml)). Until the image is ready the release stays a draft, which the admin area does not see.
 4. The admin area notices the new release and offers **Update now**.
 
 For one-click updates without extra tokens, make the repository and the image public (the image: open the package on GitHub → **Package settings** → **Change visibility**).

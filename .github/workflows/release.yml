@@ -2,7 +2,8 @@ name: Release
 
 # On every push to main, release-please keeps a release pull request up to date
 # (version bump in package.json and CHANGELOG.md, worked out from the Conventional Commit messages).
-# Merging that pull request tags the version, creates the GitHub release and publishes the Docker image.
+# Merging that pull request tags the version and creates the GitHub release as a draft. The release is
+# published once the Docker image is pushed, so the admin area only offers versions that can be installed.
 on:
   push:
     branches: [main]
@@ -67,3 +68,9 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Only now the update can be installed, so only now the release becomes visible
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
