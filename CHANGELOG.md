@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/kxvinws04/Notalo/compare/v1.1.1...v1.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **updates:** report images Watchtower cannot download ([56b7edc](https://github.com/kxvinws04/Notalo/commit/56b7edcc5133a75c77b824c4825ee431817606d7))
+
 ## [1.1.1](https://github.com/kxvinws04/Notalo/compare/v1.1.0...v1.1.1) (2026-12-09)
 
 
