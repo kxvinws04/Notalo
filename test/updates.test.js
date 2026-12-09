@@ -42,6 +42,20 @@ test('Watchtower is called with the token', async (t) => {
   assert.equal(init.headers.Authorization, 'Bearer secret');
 });
 
+test('an update with no newer image says so', async (t) => {
+  const body = JSON.stringify({ summary: { scanned: 1, updated: 0, failed: 0 } });
+  t.mock.method(globalThis, 'fetch', async () => new Response(body, { status: 200 }));
+  const updater = createUpdater({ repo: 'x/y', watchtowerUrl: 'http://w:8080', watchtowerToken: 'secret' });
+  await assert.rejects(updater.install(), /no newer image/);
+});
+
+test('a failed Watchtower update is reported', async (t) => {
+  const body = JSON.stringify({ summary: { scanned: 1, updated: 0, failed: 1 } });
+  t.mock.method(globalThis, 'fetch', async () => new Response(body, { status: 200 }));
+  const updater = createUpdater({ repo: 'x/y', watchtowerUrl: 'http://w:8080', watchtowerToken: 'secret' });
+  await assert.rejects(updater.install(), /could not update/);
+});
+
 test('a token is sent for private repositories', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 404 }));
   const status = await createUpdater({ repo: 'x/y', githubToken: 'gh-secret' }).status();
