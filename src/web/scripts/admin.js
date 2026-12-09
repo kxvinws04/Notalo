@@ -738,7 +738,9 @@ async function loadUpdate(force = false) {
     renderUpdate();
     if (force) toast(updateStatus.updateAvailable ? `Version ${updateStatus.release.version} is available` : 'You are up to date');
   } catch (err) {
-    $('up-card').replaceChildren(h('div', { className: 'update-state' }, h('span', { className: 'tile-icon' }, svg('activity', 'ic')), h('div', {}, h('b', { textContent: 'Could not check for updates' }), h('p', { textContent: err.message }))));
+    $('up-card').replaceChildren(h('div', { className: 'up-hero is-error' },
+      h('p', { className: 'up-status' }, h('span', { className: 'up-dot' }), 'Could not check for updates'),
+      h('p', { className: 'up-sub', textContent: err.message })));
   } finally {
     $('up-check').disabled = false;
   }
@@ -757,44 +759,58 @@ function renderUpdate() {
       onclick: () => navigator.clipboard.writeText(manual).then(() => toast('Copied')),
     }, 'Copy'));
 
-  let state;
-  if (updatePoll || u.updating) {
-    state = h('div', { className: 'update-state is-busy' },
-      h('span', { className: 'tile-icon' }, svg('loader', 'ic spin')),
-      h('div', {}, h('b', { textContent: 'Installing the update…' }), h('p', { textContent: 'The new version is being downloaded and the site restarts. This page reloads by itself when it is back. Playing music stops for a moment.' })));
-  } else if (u.updateAvailable) {
-    state = h('div', { className: 'update-state is-new' },
-      h('span', { className: 'tile-icon' }, svg('sparkles', 'ic')),
-      h('div', {},
-        h('b', { textContent: `Version ${u.release.version} is available` }),
-        h('p', { textContent: `You have ${u.current}. Released ${date(u.release.publishedAt)}.` }),
-        u.canInstall
-          ? h('div', { className: 'update-actions' },
-            h('button', { type: 'button', className: 'btn btn-light btn-sm', onclick: installUpdate }, svg('rotate'), 'Update now'),
-            h('a', { className: 'btn btn-quiet btn-sm', href: u.release.url, target: '_blank', rel: 'noopener', textContent: 'View on GitHub' }))
-          : h('div', { className: 'update-manual' },
-            h('p', { textContent: u.docker ? 'One-click updates need Watchtower (see the Docker section of the README). Until then, run this next to your docker-compose.yml:' : 'One-click updates work when Notalo runs with Docker. To update this copy, stop Notalo and run this in its folder:' }),
-            command)));
+  const busy = Boolean(updatePoll || u.updating);
+  const state = busy ? 'busy' : u.updateAvailable ? 'new' : u.release ? 'ok' : 'none';
+  const status = { busy: 'Installing update', new: 'Update available', ok: 'Up to date', none: 'No releases yet' }[state];
+
+  // The version is the centrepiece: one number when current, "old > new" when there is an update
+  const version = h('p', { className: 'up-version' });
+  if (state === 'new' || (busy && u.release)) {
+    version.append(h('span', { className: 'up-from', textContent: u.current }), svg('chevron', 'ic up-arrow'), h('span', { textContent: u.release.version }));
   } else {
-    state = h('div', { className: 'update-state is-ok' },
-      h('span', { className: 'tile-icon' }, svg('check', 'ic')),
-      h('div', {},
-        h('b', { textContent: u.release ? 'You are up to date' : 'No releases yet' }),
-        h('p', { textContent: u.release ? `Version ${u.current} is the newest release.` : `${u.repo} has not published a release yet. You are running ${u.current}.` }),
-        !u.release && u.maybePrivate && h('p', { className: 'update-hint', textContent: 'If the repository is private, GitHub only shows its releases with a token. Set UPDATE_GITHUB_TOKEN in .env to a token that can read the repository.' })));
+    version.append(h('span', { textContent: u.current }));
   }
-  $('up-card').replaceChildren(state,
-    h('dl', { className: 'kv update-kv' },
-      h('dt', { textContent: 'Installed' }), h('dd', { textContent: u.current }),
-      h('dt', { textContent: 'Newest release' }), h('dd', { textContent: u.release?.version ?? '–' }),
-      h('dt', { textContent: 'Repository' }), h('dd', {}, h('a', { href: `https://github.com/${u.repo}/releases`, target: '_blank', rel: 'noopener', textContent: u.repo })),
-      h('dt', { textContent: 'One-click updates' }), h('dd', { textContent: u.canInstall ? 'On (Watchtower)' : 'Off' }),
-      h('dt', { textContent: 'Last checked' }), h('dd', { textContent: u.checkedAt ? ago(u.checkedAt) : '–' })));
+
+  let sub;
+  let extra = null;
+  if (busy) {
+    sub = 'Downloading the new version. The site restarts and this page reloads by itself. Music stops for a moment.';
+  } else if (state === 'new') {
+    sub = `Released ${date(u.release.publishedAt)}. You are on ${u.current}.`;
+    extra = u.canInstall
+      ? h('div', { className: 'up-actions' },
+        h('button', { type: 'button', className: 'btn btn-light', onclick: installUpdate }, svg('rotate'), `Update to ${u.release.version}`),
+        h('a', { className: 'btn btn-quiet', href: u.release.url, target: '_blank', rel: 'noopener', textContent: 'View on GitHub' }))
+      : h('div', { className: 'up-manual' },
+        h('p', { textContent: u.docker ? 'One-click updates need Watchtower (see the Docker section of the README). Until then, run this next to your docker-compose.yml:' : 'One-click updates work when Notalo runs with Docker. To update this copy, stop Notalo and run this in its folder:' }),
+        command);
+  } else if (state === 'ok') {
+    sub = `The installed version is the newest release, published ${date(u.release.publishedAt)}.`;
+  } else {
+    sub = `${u.repo} has not published a release yet.`;
+    if (u.maybePrivate) extra = h('p', { className: 'up-hint', textContent: 'If the repository is private, GitHub only shows its releases with a token. Set UPDATE_GITHUB_TOKEN in .env to a token that can read the repository.' });
+  }
+
+  const fact = (label, value) => h('div', {}, h('dt', { textContent: label }), h('dd', {}, value));
+  $('up-card').replaceChildren(
+    h('div', { className: `up-hero is-${state}` },
+      h('p', { className: 'up-status' }, h('span', { className: 'up-dot' }), status),
+      version,
+      h('p', { className: 'up-sub', textContent: sub }),
+      extra,
+      busy ? h('div', { className: 'up-progress', role: 'progressbar', ariaLabel: 'Installing update' }) : null),
+    h('dl', { className: 'up-facts' },
+      fact('Repository', h('a', { href: `https://github.com/${u.repo}/releases`, target: '_blank', rel: 'noopener', textContent: u.repo })),
+      fact('One-click updates', u.canInstall ? 'Watchtower' : 'Off'),
+      fact('Last checked', u.checkedAt ? ago(u.checkedAt) : '–')));
 
   $('up-notes-wrap').hidden = !u.release?.notes;
   if (u.release?.notes) {
     $('up-notes-title').textContent = `What's new in ${u.release.version}`;
-    $('up-notes').replaceChildren(...renderNotes(u.release.notes));
+    $('up-notes-date').textContent = date(u.release.publishedAt);
+    // The first heading repeats the version and date shown above
+    const notes = u.release.notes.replace(/^\s*#{1,6}\s*\[?\d+\.\d+\.\d+.*\n/, '');
+    $('up-notes').replaceChildren(...renderNotes(notes));
   }
 }
 
