@@ -3,6 +3,8 @@ services:
     # Released versions come from GitHub. Watchtower only updates images pulled from there,
     # so this file never builds; to run your own changes, see "Docker" in the README.
     image: ghcr.io/kxvinws04/notalo:latest
+    # "docker compose up" (and a redeploy on hosts like Dokploy) fetches the newest release first
+    pull_policy: always
     container_name: notalo
     restart: unless-stopped
     env_file: .env
