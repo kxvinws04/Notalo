@@ -37,8 +37,10 @@ services:
     container_name: notalo-watchtower
     restart: unless-stopped
     # Update only on request (no polling), only labeled containers, and remove the old image afterwards
-    command: --http-api-update --label-enable --cleanup
+    command: --label-enable --cleanup
     environment:
+      # Only the update endpoint; the HTTP API turns off scheduled polling
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
       WATCHTOWER_HTTP_API_TOKEN: ${WATCHTOWER_TOKEN:?Set WATCHTOWER_TOKEN in .env (for example the output of "openssl rand -hex 32")}
       # Only while the image is private: your GitHub name and a token with read:packages
       REPO_USER: ${GHCR_USER:-}
