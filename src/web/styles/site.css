@@ -1113,6 +1113,20 @@ select.field { appearance: none; cursor: pointer; background-image: linear-gradi
 .up-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; background: var(--line); }
 .up-progress::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--warn); animation: up-slide 1.6s var(--ease) infinite; }
 @keyframes up-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.up-hero.is-busy:has(.up-steps .is-done:last-child) .up-dot { background: var(--good); box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.15); }
+.up-steps { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.up-steps li { display: flex; align-items: center; gap: 14px; color: var(--dim); font-weight: 600; transition: color 0.3s; }
+.up-steps li.is-active { color: var(--white); }
+.up-steps li.is-done { color: var(--text); }
+.up-step-mark { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); transition: background 0.3s, border-color 0.3s; }
+.up-step-mark .ic { width: 14px; height: 14px; }
+.up-steps li.is-done .up-step-mark { background: var(--white); border-color: var(--white); color: #111; }
+.up-steps li.is-active .up-step-mark { border-color: rgba(255, 255, 255, 0.18); }
+.up-steps li.is-active .up-step-mark::after { content: ''; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid transparent; border-top-color: var(--warn); animation: up-spin 0.9s linear infinite; }
+@keyframes up-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .up-steps li.is-active .up-step-mark::after { animation: none; border-color: var(--warn); }
+}
 .up-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); }
 .up-facts > div { padding: 18px clamp(28px, 4vw, 44px); min-width: 0; }
 .up-facts > div + div { border-left: 1px solid var(--line); }
@@ -1122,9 +1136,20 @@ select.field { appearance: none; cursor: pointer; background-image: linear-gradi
 .up-facts a:hover { border-color: var(--white); }
 .cmd-box { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--inset); border: 1px solid var(--line); }
 .cmd-box code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: var(--white); }
-.up-notes { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 32px; padding: 0 4px; }
-.up-notes-head h3 { margin: 0; font-size: 1rem; color: var(--white); }
-.up-notes-head p { margin: 4px 0 0; color: var(--mute); font-size: 0.875rem; }
+.up-history { padding: 0 4px; }
+.up-history-title { margin: 0 0 8px; font-size: 1rem; color: var(--white); }
+.up-release { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); }
+.up-release:first-child { border-top: 0; padding-top: 16px; }
+.up-release-head h4 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1; }
+.up-release-head h4 a { color: var(--white); text-decoration: none; }
+.up-release-head h4 a:hover, .up-release-head h4 a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.up-release-head p { margin: 8px 0 0; color: var(--mute); font-size: 0.875rem; }
+.up-release:not(:has(.is-current, .is-new)) .up-release-head h4 a { color: var(--text); }
+.up-tag { font-family: var(--body); font-size: 0.6875rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; line-height: 1.2; }
+.up-tag.is-current { background: rgba(255, 255, 255, 0.1); color: var(--white); }
+.up-tag.is-new { background: var(--white); color: #111; }
+.up-release-empty { color: var(--mute); }
+.up-history > .btn { margin-top: 8px; }
 .release-notes { max-width: 68ch; color: var(--text); line-height: 1.6; }
 .release-notes h4 { margin: 22px 0 8px; color: var(--mute); font-size: 0.875rem; font-weight: 600; }
 .release-notes h4:first-child { margin-top: 0; }
@@ -1148,7 +1173,7 @@ select.field { appearance: none; cursor: pointer; background-image: linear-gradi
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .admin-cols { grid-template-columns: 1fr; }
-  .up-notes { grid-template-columns: 1fr; gap: 14px; }
+  .up-release { grid-template-columns: 1fr; gap: 14px; }
 }
 @media (max-width: 900px) {
   .side-nav { display: flex; gap: 4px; order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }

@@ -19,8 +19,19 @@ test('installing without Watchtower explains what is missing', async () => {
   await assert.rejects(updater.install(), /Watchtower/);
 });
 
+const release = (tag, extra = {}) => ({ tag_name: tag, name: tag, body: '## Features\n- new', html_url: `https://github.com/x/y/releases/${tag}`, published_at: '2026-01-01T00:00:00Z', draft: false, prerelease: false, ...extra });
+
+test('the changelog lists every published release, newest first', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([
+    release('v1.2.0', { draft: true }), release('v1.0.0'), release('v1.10.0'), release('v1.9.0'), release('v2.0.0-rc.1', { prerelease: true }),
+  ])));
+  const status = await createUpdater({ repo: 'x/y' }).status();
+  assert.deepEqual(status.history.map((r) => r.version), ['1.10.0', '1.9.0', '1.0.0']);
+  assert.equal(status.release.version, '1.10.0');
+});
+
 test('a newer GitHub release is offered as an update', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ tag_name: 'v99.0.0', name: 'v99.0.0', body: '## Features\n- new', html_url: 'https://github.com/x/y/releases/v99.0.0', published_at: '2026-01-01T00:00:00Z' })));
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([release('v99.0.0')])));
   const status = await createUpdater({ repo: 'x/y', watchtowerUrl: 'http://w:8080', watchtowerToken: 't' }).status();
   assert.equal(status.release.version, '99.0.0');
   assert.equal(status.updateAvailable, true);
@@ -28,7 +39,7 @@ test('a newer GitHub release is offered as an update', async (t) => {
 });
 
 test('no releases yet is not an error', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 404 }));
+  t.mock.method(globalThis, 'fetch', async () => new Response('[]'));
   const status = await createUpdater({ repo: 'x/y' }).status();
   assert.equal(status.release, null);
   assert.equal(status.updateAvailable, false);

@@ -700,6 +700,35 @@ $('bots-search').oninput = renderBots;
 // ---------- updates ----------
 let updateStatus = null;
 let updatePoll = null;
+// The running one-click update: { step, to } with step download, restart or done
+let install = null;
+
+const INSTALL_STEPS = [
+  ['download', (v) => `Downloading ${v}`],
+  ['restart', () => 'Restarting Notalo'],
+  ['done', (v) => `Updated to ${v}`],
+];
+
+function setInstallStep(step) {
+  if (!install || install.step === step) return;
+  install.step = step;
+  renderUpdate();
+}
+
+// The steps of an update in progress, each marked done, active or waiting
+function installSteps() {
+  const at = INSTALL_STEPS.findIndex(([key]) => key === install.step);
+  const finished = install.step === 'done';
+  return h('ol', { className: 'up-steps', ariaLive: 'polite' },
+    ...INSTALL_STEPS.map(([key, label], i) => {
+      const done = i < at || finished;
+      const li = h('li', { className: done ? 'is-done' : i === at ? 'is-active' : '' },
+        h('span', { className: 'up-step-mark', ariaHidden: 'true' }, done ? svg('check', 'ic') : ''),
+        h('span', { textContent: label(install.to) }));
+      if (i === at && !finished) li.setAttribute('aria-current', 'step');
+      return li;
+    }));
+}
 
 // Turns the release notes (Markdown) into safe text blocks: headings, lists and paragraphs
 function renderNotes(md) {
@@ -731,11 +760,46 @@ function renderNotes(md) {
   return out;
 }
 
+const HISTORY_SHOWN = 5;
+let historyAll = false;
+
+// Every published release, newest first, with the installed and newer ones marked
+function renderHistory(u) {
+  const history = u.history ?? [];
+  $('up-history').hidden = !history.length;
+  const shown = historyAll ? history : history.slice(0, HISTORY_SHOWN);
+  $('up-history-list').replaceChildren(...shown.map((r) => {
+    const cmp = compareVersions(r.version, u.current);
+    const tag = cmp === 0 ? h('span', { className: 'up-tag is-current', textContent: 'Installed' })
+      : cmp > 0 ? h('span', { className: 'up-tag is-new', textContent: 'New' }) : null;
+    // The first heading repeats the version and date shown beside it
+    const notes = r.notes.replace(/^\s*#{1,6}\s*\[?\d+\.\d+\.\d+.*\n/, '').trim();
+    return h('article', { className: 'up-release' },
+      h('header', { className: 'up-release-head' },
+        h('h4', {}, h('a', { href: r.url, target: '_blank', rel: 'noopener', textContent: r.version }), tag),
+        h('p', { textContent: date(r.publishedAt) })),
+      h('div', { className: 'release-notes' }, ...(notes ? renderNotes(notes) : [h('p', { className: 'up-release-empty', textContent: 'No notes for this release.' })])));
+  }));
+  const more = $('up-history-more');
+  more.hidden = historyAll || history.length <= HISTORY_SHOWN;
+  more.textContent = `Show ${history.length - HISTORY_SHOWN} older releases`;
+}
+
+// Same rule as the server: "1.10.0" is newer than "1.9.0"
+function compareVersions(a, b) {
+  const parse = (v) => String(v).split(/[.+-]/).slice(0, 3).map((n) => Number.parseInt(n, 10) || 0);
+  const [x, y] = [parse(a), parse(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
+  return 0;
+}
+
 async function loadUpdate(force = false) {
   $('up-check').disabled = true;
   try {
     updateStatus = await api(`/api/admin/update${force ? '?refresh' : ''}`);
     renderUpdate();
+    // The page was reloaded while an update runs: keep following it
+    if (install && !updatePoll) waitForRestart(updateStatus.current);
     if (force) toast(updateStatus.updateAvailable ? `Version ${updateStatus.release.version} is available` : 'You are up to date');
   } catch (err) {
     $('up-card').replaceChildren(h('div', { className: 'up-hero is-error' },
@@ -759,9 +823,11 @@ function renderUpdate() {
       onclick: () => navigator.clipboard.writeText(manual).then(() => toast('Copied')),
     }, 'Copy'));
 
-  const busy = Boolean(updatePoll || u.updating);
+  // A reload during an update still shows it, from the server's note
+  if (!install && u.updating && u.release) install = { step: 'download', to: u.release.version };
+  const busy = Boolean(install);
   const state = busy ? 'busy' : u.updateAvailable ? 'new' : u.release ? 'ok' : 'none';
-  const status = { busy: 'Installing update', new: 'Update available', ok: 'Up to date', none: 'No releases yet' }[state];
+  const status = { busy: install?.step === 'done' ? 'Update installed' : 'Installing update', new: 'Update available', ok: 'Up to date', none: 'No releases yet' }[state];
 
   // The version is the centrepiece: one number when current, "old > new" when there is an update
   const version = h('p', { className: 'up-version' });
@@ -774,7 +840,10 @@ function renderUpdate() {
   let sub;
   let extra = null;
   if (busy) {
-    sub = 'Downloading the new version. The site restarts and this page reloads by itself. Music stops for a moment.';
+    sub = install.step === 'done'
+      ? 'This page reloads in a moment.'
+      : 'Keep this page open: it follows the update and reloads by itself. Music stops for a moment while Notalo restarts.';
+    extra = installSteps();
   } else if (state === 'new') {
     sub = `Released ${date(u.release.publishedAt)}. You are on ${u.current}.`;
     extra = u.canInstall
@@ -798,29 +867,34 @@ function renderUpdate() {
       version,
       h('p', { className: 'up-sub', textContent: sub }),
       extra,
-      busy ? h('div', { className: 'up-progress', role: 'progressbar', ariaLabel: 'Installing update' }) : null),
+      busy && install.step !== 'done' ? h('div', { className: 'up-progress', role: 'progressbar', ariaLabel: 'Installing update' }) : null),
     h('dl', { className: 'up-facts' },
       fact('Repository', h('a', { href: `https://github.com/${u.repo}/releases`, target: '_blank', rel: 'noopener', textContent: u.repo })),
       fact('One-click updates', u.canInstall ? 'Watchtower' : 'Off'),
       fact('Last checked', u.checkedAt ? ago(u.checkedAt) : '–')));
 
-  $('up-notes-wrap').hidden = !u.release?.notes;
-  if (u.release?.notes) {
-    $('up-notes-title').textContent = `What's new in ${u.release.version}`;
-    $('up-notes-date').textContent = date(u.release.publishedAt);
-    // The first heading repeats the version and date shown above
-    const notes = u.release.notes.replace(/^\s*#{1,6}\s*\[?\d+\.\d+\.\d+.*\n/, '');
-    $('up-notes').replaceChildren(...renderNotes(notes));
-  }
+  renderHistory(u);
 }
 
 async function installUpdate() {
-  const ok = await confirmDialog({ title: `Update to ${updateStatus.release.version}?`, text: 'The site and all bots restart once the new version is downloaded. Music that is playing stops for a moment.', ok: 'Update now' });
+  const from = updateStatus.current;
+  const to = updateStatus.release.version;
+  const ok = await confirmDialog({ title: `Update to ${to}?`, text: 'The site and all bots restart once the new version is downloaded. Music that is playing stops for a moment.', ok: 'Update now' });
   if (!ok) return;
+  install = { step: 'download', to };
+  renderUpdate();
   try {
     await api('/api/admin/update', {});
-    waitForRestart(updateStatus.current);
-  } catch (err) { toast(err.message, true); }
+  } catch (err) {
+    // Watchtower often stops Notalo before it can answer: a dropped connection means the restart began
+    if (!(err instanceof TypeError)) {
+      install = null;
+      renderUpdate();
+      return toast(err.message, true);
+    }
+    setInstallStep('restart');
+  }
+  waitForRestart(from);
 }
 
 // Asks the server for its version until the new one answers
@@ -829,28 +903,32 @@ function waitForRestart(oldVersion) {
   const started = Date.now();
   updatePoll = setInterval(async () => {
     try {
-      const res = await fetch('/api/admin/system', { credentials: 'same-origin' });
-      if (res.ok) {
-        const s = await res.json();
-        if (s.version !== oldVersion) {
-          clearInterval(updatePoll);
-          updatePoll = null;
-          toast(`Updated to ${s.version}`);
-          setTimeout(() => location.reload(), 1200);
-          return;
-        }
+      const res = await fetch('/api/admin/system', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const s = await res.json();
+      if (s.version !== oldVersion) {
+        clearInterval(updatePoll);
+        updatePoll = null;
+        if (install) install.to = s.version;
+        setInstallStep('done');
+        setTimeout(() => location.reload(), 2000);
+        return;
       }
-    } catch { /* restarting */ }
+    } catch {
+      // No answer, or the proxy's error page: Notalo is restarting
+      setInstallStep('restart');
+    }
     if (Date.now() - started > 10 * 60_000) {
       clearInterval(updatePoll);
       updatePoll = null;
+      install = null;
       renderUpdate();
       toast('The update is taking long. Check the Watchtower logs.', true);
     }
-  }, 4000);
-  renderUpdate();
+  }, 2000);
 }
 $('up-check').onclick = () => loadUpdate(true);
+$('up-history-more').onclick = () => { historyAll = true; renderHistory(updateStatus); };
 
 // ---------- navigation ----------
 function show(next) {

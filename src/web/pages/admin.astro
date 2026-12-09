@@ -165,12 +165,10 @@ const { site } = Astro.locals;
           <button id="up-check" class="btn btn-ghost btn-sm" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="/icons.svg#i-rotate"/></svg>Check now</button>
         </div>
         <div id="up-card" class="up"></div>
-        <section id="up-notes-wrap" class="up-notes" hidden>
-          <header class="up-notes-head">
-            <h3 id="up-notes-title">Release notes</h3>
-            <p id="up-notes-date"></p>
-          </header>
-          <div id="up-notes" class="release-notes"></div>
+        <section id="up-history" class="up-history" hidden>
+          <h3 class="up-history-title">Changelog</h3>
+          <div id="up-history-list"></div>
+          <button id="up-history-more" class="btn btn-ghost btn-sm" type="button" hidden>Show older releases</button>
         </section>
       </section>
     </main>

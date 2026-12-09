@@ -24,7 +24,8 @@ export function createUpdater({ repo, githubToken, watchtowerUrl, watchtowerToke
 
   async function latest(force = false) {
     if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.result;
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    // The list holds every release, so the admin area can show the whole changelog
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=50`, {
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'notalo-update-check',
@@ -36,21 +37,24 @@ export function createUpdater({ repo, githubToken, watchtowerUrl, watchtowerToke
     if (res.status === 401) {
       throw new Error('GitHub refused UPDATE_GITHUB_TOKEN. Create a new one with read access to the repository.');
     } else if (res.status === 404) {
-      // No release yet, or a private repository GitHub won't show without a token
-      result = { release: null, hidden: !githubToken };
+      // A private repository GitHub won't show without a token
+      result = { release: null, history: [], hidden: !githubToken };
     } else if (!res.ok) {
       throw new Error(`GitHub answered ${res.status}. Try again later.`);
     } else {
-      const r = await res.json();
-      result = {
-        release: {
+      const list = await res.json();
+      // Drafts are releases whose image is still building; a token with write access sees them too
+      const history = (Array.isArray(list) ? list : [])
+        .filter((r) => !r.draft && !r.prerelease)
+        .map((r) => ({
           version: String(r.tag_name).replace(/^v/i, ''),
           name: r.name || r.tag_name,
           notes: String(r.body ?? '').slice(0, 20_000),
           url: r.html_url,
           publishedAt: r.published_at,
-        },
-      };
+        }))
+        .sort((a, b) => compareVersions(b.version, a.version));
+      result = { release: history[0] ?? null, history, hidden: !githubToken && !history.length };
     }
     cache = { at: Date.now(), result };
     return result;
@@ -59,11 +63,12 @@ export function createUpdater({ repo, githubToken, watchtowerUrl, watchtowerToke
   return {
     canInstall: !!(watchtowerUrl && watchtowerToken),
     async status({ force = false } = {}) {
-      const { release, hidden = false } = await latest(force);
+      const { release, history = [], hidden = false } = await latest(force);
       return {
         current: VERSION,
         repo,
         release,
+        history,
         updateAvailable: !!release && compareVersions(release.version, VERSION) > 0,
         // GitHub found nothing and no token is set: maybe a private repository
         maybePrivate: hidden,
