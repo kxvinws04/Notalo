@@ -72,7 +72,7 @@ export const SCHEMA = obj({
   }),
   commands: obj({
     title: str(80, 'Everything happens in Discord'),
-    text: str(400, 'Paste a Spotify track, album or playlist link, or just type a song name. Your bot finds it and starts playing in your voice channel.'),
+    text: str(400, 'Paste a Spotify, YouTube or SoundCloud link (a song, album or whole playlist) or just type a song name. Your bot finds it and starts playing in your voice channel.'),
     items: list(obj({ command: str(60), text: str(160) }), 24, [
       { command: '/play', text: 'Play a link or search, with suggestions as you type' },
       { command: '/queue', text: "See what's coming up next" },

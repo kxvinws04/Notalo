@@ -1,6 +1,6 @@
 import { ChannelType } from 'discord.js';
 import { QueueRepeatMode } from 'discord-player';
-import { NODE_OPTIONS, searchWithFallback } from '../utils.js';
+import { NODE_OPTIONS, resolveQuery, searchWithFallback } from '../utils.js';
 
 const REPEAT_MODES = { off: QueueRepeatMode.OFF, track: QueueRepeatMode.TRACK, queue: QueueRepeatMode.QUEUE, autoplay: QueueRepeatMode.AUTOPLAY };
 const REPEAT_NAMES = Object.fromEntries(Object.entries(REPEAT_MODES).map(([k, v]) => [v, k]));
@@ -121,9 +121,7 @@ export function createController({ client, player }) {
       const perms = channel.permissionsFor(guild.members.me);
       if (!perms?.has(['Connect', 'Speak'])) throw new HttpError(403, `The bot needs Connect and Speak in ${channel.name}.`);
 
-      const result = /^https?:\/\//i.test(query)
-        ? await player.search(query, { requestedBy: client.user })
-        : await searchWithFallback(player, query, { requestedBy: client.user });
+      const result = await resolveQuery(player, query, { requestedBy: client.user });
       if (!result.hasTracks()) throw new HttpError(404, `No results for "${query}".`);
       const target = body.single ? result.tracks[0] : result;
       const { track, queue } = await player.play(channel, target, {

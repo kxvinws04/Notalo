@@ -1,12 +1,12 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
-import { QueryType, useMainPlayer } from 'discord-player';
-import { NODE_OPTIONS, embed, searchWithFallback, trackLine } from '../utils.js';
+import { useMainPlayer } from 'discord-player';
+import { NODE_OPTIONS, embed, resolveQuery, searchWithFallback, trackLine } from '../utils.js';
 
 export const data = new SlashCommandBuilder()
   .setName('play')
-  .setDescription('Play a Spotify track/album/playlist link, or search Spotify')
+  .setDescription('Play a song, album or playlist link (Spotify, YouTube, SoundCloud) or search')
   .addStringOption((o) =>
-    o.setName('query').setDescription('Spotify URL or search terms').setRequired(true).setAutocomplete(true),
+    o.setName('query').setDescription('A link or search terms').setRequired(true).setAutocomplete(true),
   )
   .addBooleanOption((o) => o.setName('next').setDescription('Put it at the front of the queue'));
 
@@ -38,10 +38,7 @@ export async function execute(interaction) {
   const player = useMainPlayer();
 
   // Links are auto-detected (Spotify, YouTube, SoundCloud, ...); plain text searches Spotify first
-  const options = { requestedBy: interaction.user };
-  const result = /^https?:\/\//i.test(query)
-    ? await player.search(query, { ...options, searchEngine: QueryType.AUTO })
-    : await searchWithFallback(player, query, options);
+  const result = await resolveQuery(player, query, { requestedBy: interaction.user });
   if (!result.hasTracks()) {
     return interaction.editReply({ embeds: [embed(`No results for \`${query}\`.`)] });
   }
