@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/kxvinws04/Notalo/compare/v1.1.3...v1.2.0) (2026-12-09)
+
+
+### Features
+
+* **play:** accept every YouTube link form and playlist ([6d518e6](https://github.com/kxvinws04/Notalo/commit/6d518e693f82d4d5759297a4d2406ebc383f7d2b))
+
 ## [1.1.3](https://github.com/kxvinws04/Notalo/compare/v1.1.2...v1.1.3) (2026-12-09)
 
 
