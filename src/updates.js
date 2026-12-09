@@ -91,6 +91,7 @@ export function createUpdater({ repo, githubToken, watchtowerUrl, watchtowerToke
       // A finished answer means Notalo was not replaced, otherwise this process would have stopped
       const summary = res.json ? (await res.json().catch(() => null))?.summary : null;
       if (summary?.failed > 0 || summary?.scan_failed) throw new Error('Watchtower could not update Notalo. Check the Watchtower logs.');
+      if (summary?.skipped > 0 && !summary.updated) throw new Error('Watchtower could not download the new image. Check GHCR_USER and GHCR_TOKEN (a classic token with read:packages), then redeploy so Watchtower gets them.');
       if (summary && summary.updated === 0) throw new Error('Watchtower found no newer image yet. The release image may still be building; try again in a few minutes.');
       updating = Date.now();
       return { started: true };

@@ -49,6 +49,13 @@ test('an update with no newer image says so', async (t) => {
   await assert.rejects(updater.install(), /no newer image/);
 });
 
+test('an image Watchtower cannot download is reported', async (t) => {
+  const body = JSON.stringify({ summary: { scanned: 0, updated: 0, failed: 0, skipped: 1 } });
+  t.mock.method(globalThis, 'fetch', async () => new Response(body, { status: 200 }));
+  const updater = createUpdater({ repo: 'x/y', watchtowerUrl: 'http://w:8080', watchtowerToken: 'secret' });
+  await assert.rejects(updater.install(), /GHCR_TOKEN/);
+});
+
 test('a failed Watchtower update is reported', async (t) => {
   const body = JSON.stringify({ summary: { scanned: 1, updated: 0, failed: 1 } });
   t.mock.method(globalThis, 'fetch', async () => new Response(body, { status: 200 }));
