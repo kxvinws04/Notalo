@@ -136,6 +136,8 @@ All settings live in `.env`. See [`.env.example`](.env.example) for the full lis
 | `WATCHTOWER_URL` | | Where Watchtower listens, set by `docker-compose.yml` |
 | `UPDATE_REPO` | | GitHub repository checked for new releases, default `KxvinWS04/Notalo` |
 | `UPDATE_GITHUB_TOKEN` | | Private repository only: read-only token for the release check |
+| `YOUTUBE_COOKIE` | | Only if YouTube blocks the server: Cookie header of a logged-in YouTube session |
+| `YOUTUBE_PROXY` | | Only if YouTube blocks the server: proxy for YouTube requests, `http://user:pass@host:port` |
 | `GHCR_USER` / `GHCR_TOKEN` | | Docker only, private image only: lets Watchtower download the image |
 
 ### Public website

@@ -1,11 +1,21 @@
 import { Client, Collection, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import { Player } from 'discord-player';
 import { SpotifyExtractor, SoundCloudExtractor, AttachmentExtractor } from '@discord-player/extractor';
-import { YoutubeExtractor } from 'discord-player-youtubei';
+import { YoutubeExtractor, createProxy } from 'discord-player-youtubei';
+import { config } from '../config.js';
 import { commands } from '../commands/index.js';
 import { NODE_OPTIONS, embed, trackLine } from '../utils.js';
 import { DEFAULT_SETTINGS, presenceFor } from './settings.js';
 import { createAutoDj } from '../autodj.js';
+
+// Cookie and proxy help when YouTube refuses streams to the server's IP
+function youtubeOptions() {
+  const { cookie, proxy } = config.youtube;
+  return {
+    ...(cookie && { cookie }),
+    ...(proxy && { proxy: createProxy(proxy) }),
+  };
+}
 
 /**
  * Creates and logs in one music bot: a Discord client with its own player.
@@ -26,7 +36,7 @@ export async function createBotInstance({ token, label = 'bot', registerCommands
 
   // YouTube provides the actual audio stream; Spotify only provides metadata,
   // so Spotify tracks are "bridged" to a matching YouTube source.
-  await player.extractors.register(YoutubeExtractor, {});
+  await player.extractors.register(YoutubeExtractor, youtubeOptions());
   await player.extractors.register(SpotifyExtractor, {});
   await player.extractors.register(SoundCloudExtractor, {});
   await player.extractors.register(AttachmentExtractor, {});

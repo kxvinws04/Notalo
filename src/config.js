@@ -35,6 +35,13 @@ export const config = {
       ].filter(([, v]) => !v).map(([k]) => k);
     },
   },
+  // Only needed when YouTube blocks the server (common on datacenter IPs)
+  youtube: {
+    // The Cookie header of a logged-in YouTube session; use a spare Google account
+    cookie: process.env.YOUTUBE_COOKIE || null,
+    // HTTP(S) proxy for all YouTube requests, e.g. http://user:pass@host:port
+    proxy: process.env.YOUTUBE_PROXY || null,
+  },
   updates: {
     // GitHub repository whose releases are checked for updates
     repo: process.env.UPDATE_REPO || 'KxvinWS04/Notalo',
