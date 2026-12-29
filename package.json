@@ -24,7 +24,7 @@
     "bgutils-js": "^4.0.3",
     "discord-player": "^7.2.0",
     "discord-player-youtubei": "^3.1.4",
-    "discord.js": "^14.28.1",
+    "discord.js": "^14.29.0",
     "dotenv": "^18.0.10",
     "googlevideo": "^5.2.0",
     "mediaplex": "^1.0.0",
